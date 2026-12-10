@@ -1,3 +1,13 @@
+## [1.2.0](https://github.com/dmkitui/TorrentsServe/compare/v1.1.0...v1.2.0) (2026-12-10)
+
+### Features
+
+* polish toolbar and popup UI ([4129e53](https://github.com/dmkitui/TorrentsServe/commit/4129e53daad0852a8ae1863124894e84dcba4f52))
+
+### Bug Fixes
+
+* keep toolbar indicator compatible with test browser ([16f0a9a](https://github.com/dmkitui/TorrentsServe/commit/16f0a9a90a87be3e8729f22d597a4c3af5d6e3e8))
+
 ## [1.1.0](https://github.com/dmkitui/TorrentsServe/compare/v1.0.0...v1.1.0) (2026-12-09)
 
 ### Features
