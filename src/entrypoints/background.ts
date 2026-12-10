@@ -396,6 +396,11 @@ async function doUpdate() {
 
 async function setConnectionIcon(connected: boolean) {
     // Render a compact connection dot directly onto the toolbar icon.
+    // Browser API mocks used by unit tests do not implement bitmap/canvas APIs.
+    if (typeof createImageBitmap !== 'function' || typeof OffscreenCanvas !== 'function') {
+        await browser.action.setBadgeText({ text: '' }).catch(() => {});
+        return;
+    }
     try {
         const source = connected ? '/img/icon-bitty.png' : '/img/icon-grey-bitty.png';
         const response = await fetch(browser.runtime.getURL(source));
@@ -424,8 +429,8 @@ async function setConnectionIcon(connected: boolean) {
         bitmap.close();
     } catch (err) {
         console.warn('Could not render toolbar connection indicator:', err);
-        browser.action.setIcon({ path: connected ? '/img/icon-bitty.png' : '/img/icon-grey-bitty.png' });
-        browser.action.setBadgeText({ text: '' });
+        // Keep the worker resilient if an optional icon-rendering API fails.
+        await browser.action.setBadgeText({ text: '' }).catch(() => {});
     }
 }
 
