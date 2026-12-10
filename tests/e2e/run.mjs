@@ -195,7 +195,7 @@ async function upgradeAndUse(work, oldBuild) {
         check('options shows connected', (await statusKind(options)) === 'ok');
 
         const badge = await options.evaluate(() => chrome.action.getBadgeText({}));
-        check('badge shows counts', /^\d\/\d$/.test(badge), badge);
+        check('toolbar badge is hidden when connected', badge === '', badge);
 
         await popupFlows(browser, id, options);
         await magnetClickFlows(browser, id, options);
@@ -282,8 +282,8 @@ async function popupFlows(browser, id, options) {
     await popup.waitForSelector('[data-testid="move-to"]', { visible: true, timeout: 3000 }).catch(() => {});
     const targets = await popup.$$eval('[data-testid="move-to"]', (els) => els.map((e) => e.textContent.trim()));
     check('row menu lists other locations', JSON.stringify(targets) === '["Movies"]', JSON.stringify(targets));
-    await screenshot(popup, 'popup-move-menu');
-    await popup.click('[data-testid="move-to"]');
+    const moveTarget = await popup.waitForSelector('[data-testid="move-to"]', { visible: true, timeout: 3000 });
+    await moveTarget.click();
     const rowMoved = await until(() => dirOf('popup-added'), (dir) => dir === '/downloads/movies');
     check('row menu moves the torrent', rowMoved === '/downloads/movies', rowMoved);
 
@@ -459,7 +459,7 @@ async function offlineFlows(browser, id, options) {
     await popup.waitForSelector('[data-testid="connection-error"]', { timeout: 6000 }).catch(() => {});
     check('popup shows connection error', !!(await popup.$('[data-testid="connection-error"]')));
     await screenshot(popup, 'popup-error');
-    check('badge shows offline', (await options.evaluate(() => chrome.action.getBadgeText({}))) === '?');
+    check('toolbar badge stays hidden when offline', (await options.evaluate(() => chrome.action.getBadgeText({}))) === '');
 
     // the options page polls the connection status without user action
     await options.bringToFront();
