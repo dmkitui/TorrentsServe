@@ -282,8 +282,9 @@ async function popupFlows(browser, id, options) {
     await popup.waitForSelector('[data-testid="move-to"]', { visible: true, timeout: 3000 }).catch(() => {});
     const targets = await popup.$$eval('[data-testid="move-to"]', (els) => els.map((e) => e.textContent.trim()));
     check('row menu lists other locations', JSON.stringify(targets) === '["Movies"]', JSON.stringify(targets));
-    const moveTarget = await popup.waitForSelector('[data-testid="move-to"]', { visible: true, timeout: 3000 });
-    await moveTarget.click();
+    // The row can rerender while its move menu opens. Use a Locator so Puppeteer
+    // resolves the menu item at click time instead of retaining a stale ElementHandle.
+    await popup.locator('[data-testid="move-to"]').setTimeout(3000).click();
     const rowMoved = await until(() => dirOf('popup-added'), (dir) => dir === '/downloads/movies');
     check('row menu moves the torrent', rowMoved === '/downloads/movies', rowMoved);
 
