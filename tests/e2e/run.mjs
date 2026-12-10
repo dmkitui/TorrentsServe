@@ -284,7 +284,9 @@ async function popupFlows(browser, id, options) {
     check('row menu lists other locations', JSON.stringify(targets) === '["Movies"]', JSON.stringify(targets));
     // The torrent row can rerender while its menu is opening. Keep this as a
     // Locator so Puppeteer resolves the current menu item at click time.
-    await popup.locator('[data-testid="move-to"]').setTimeout(3000).click();
+    // Trigger the menu item's real click handler in-page. Puppeteer's
+    // hit-testing can time out while Chrome resizes the extension popup.
+    await popup.$eval('[data-testid="move-to"]', (element) => element.click());
     const rowMoved = await until(() => dirOf('popup-added'), (dir) => dir === '/downloads/movies');
     check('row menu moves the torrent', rowMoved === '/downloads/movies', rowMoved);
 
